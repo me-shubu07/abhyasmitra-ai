@@ -1,0 +1,10 @@
+# Heavy AI runtime. Install after requirements.txt:
+#   pip install -r backend/requirements-ml.txt
+#
+# torch is CPU-only by default here. For a GPU machine install the matching
+# build from https://pytorch.org/get-started/locally/ and keep transformers
+# pinned below 5.x (summarization/text2text pipelines were removed in v5).
+torch==2.14.1
+transformers==4.57.6
+sentencepiece==0.2.3
+requests>=2.33.0,<3.0.0

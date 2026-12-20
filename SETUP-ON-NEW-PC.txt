@@ -1,0 +1,176 @@
+============================================================
+ AbhyasMitra AI - Setup on a New Windows PC
+============================================================
+
+WHAT YOU HAVE
+  - The AbhyasMitra AI repository: the Android app (android\) and
+    the optional Python Flask backend (backend\).
+  - It does NOT contain: the Python environment (backend\.venv),
+    a Gemini API key (backend\.env), uploaded documents or saved
+    jobs (backend\data), the Android SDK path
+    (android\local.properties), downloaded on-device models, or
+    build caches. Those are created locally or ignored by git.
+
+------------------------------------------------------------
+BEFORE YOU START - INSTALL THESE
+------------------------------------------------------------
+  1. Windows 10/11 (64-bit).
+  2. Python 3.10 or 3.11 (64-bit) - only needed for the optional
+     Flask backend:
+       https://www.python.org/downloads/
+     IMPORTANT: tick "Add python.exe to PATH" during installation.
+  3. Android Studio (latest stable):
+       https://developer.android.com/studio
+     It includes JDK 17, the Android SDK, adb and the emulator.
+  4. Internet connection. First setup downloads Python packages
+     and Gradle/Android dependencies (can take a while).
+  5. Optional - Tesseract OCR, only for backend OCR on photos or
+     scanned PDFs:
+       https://github.com/UB-Mannheim/tesseract/wiki
+  6. Optional - a Gemini API key from https://aistudio.google.com
+     if you want to use the Cloud Gemini backend.
+  7. About 10 GB free disk space (more if you download on-device
+     models or run the local Hugging Face backend).
+
+------------------------------------------------------------
+STEP 1 - GET THE PROJECT
+------------------------------------------------------------
+  - Clone the repository or download it as a ZIP and extract it,
+    for example:
+
+        git clone https://github.com/me-shubu07/abhyasmitra-ai.git
+
+  - Do NOT run the project from inside the ZIP preview window.
+  - The Android app works on its own in On-Device (Offline) mode.
+    Steps 2-4 are only needed for the optional cloud backend.
+
+------------------------------------------------------------
+STEP 2 - START THE BACKEND (first time takes 2-5 minutes)
+------------------------------------------------------------
+  - Open the "backend" folder.
+  - Double-click:  start_backend.bat
+  - It automatically:
+      * creates the Python environment (.venv)
+      * installs everything in requirements.txt
+      * creates backend\.env from .env.example if missing
+      * starts the server on port 5000
+  - Keep the "AbhyasMitra AI - Backend Server" window open.
+
+------------------------------------------------------------
+STEP 3 - ADD YOUR GEMINI KEY
+------------------------------------------------------------
+  - Open  backend\.env  with Notepad.
+  - Replace this line:
+
+        GEMINI_API_KEY=your_api_key_here
+
+    with your real key from https://aistudio.google.com
+    (placeholders only are committed - never commit real keys).
+  - If you prefer local Hugging Face models instead of Gemini:
+      * set  ABHYAS_AI_PROVIDER=local  in backend\.env
+      * run  backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-ml.txt
+      * the first job downloads the models into backend\models.
+  - Save the file, close the backend window, and run
+    start_backend.bat again.
+
+------------------------------------------------------------
+STEP 4 - CHECK THE SERVER
+------------------------------------------------------------
+  - Open a browser on the PC and go to:
+
+        http://127.0.0.1:5000/api/v1/health
+
+  - You should see  "status": "ok"  and, for Gemini mode,
+    "gemini_configured": true inside "models".
+  - To verify the key directly, run:
+
+        backend\.venv\Scripts\python.exe backend\scripts\check_gemini_key.py
+
+  - If Windows Firewall asks, click "Allow access"
+    (Private networks).
+
+------------------------------------------------------------
+STEP 5 - BUILD AND RUN THE ANDROID APP
+------------------------------------------------------------
+  1. Open Android Studio -> File -> Open -> select the "android"
+     folder (not the parent folder).
+  2. Wait for "Gradle sync" to finish. The first time it downloads
+     Android SDK Platform 36, Gradle 9.6 and dependencies.
+  3. Connect your phone with USB debugging ON, or start an emulator.
+  4. Click Run (green triangle).
+
+  - On Windows the build automatically tries to start the backend
+    if needed and bakes this PC's Wi-Fi IP address into the app.
+  - After the first install you can unplug the USB cable: the phone
+    talks to the server over Wi-Fi.
+  - To use the cloud backend in the app, set
+    Settings -> Processing mode -> Cloud Gemini (Backend).
+    The default On-Device mode does not need a server at all.
+
+------------------------------------------------------------
+STEP 6 - CONNECT THE PHONE OVER WI-FI
+------------------------------------------------------------
+  - Phone and PC must be on the same Wi-Fi network (or the phone's
+    hotspot).
+  - Normally the app tries the build-time Wi-Fi address, the USB
+    tunnel (127.0.0.1) and the emulator alias (10.0.2.2) in turn.
+  - If the app still cannot connect:
+      * On the PC open Command Prompt and run:  ipconfig
+        Note the Wi-Fi adapter's IPv4 Address
+        (example: 192.168.1.25).
+      * In the app: Settings -> Optional cloud backend
+        enter  http://THAT-IP:5000/  and tap "Save & test".
+  - Some public networks (college/hotel Wi-Fi) isolate devices and
+    block phone-to-PC connections. In that case use the phone's
+    hotspot or the USB cable.
+
+------------------------------------------------------------
+TROUBLESHOOTING
+------------------------------------------------------------
+  "Python is not installed or not on PATH"
+      Reinstall Python and tick "Add python.exe to PATH",
+      then reopen the window and retry.
+
+  "Failed to create .venv" / Python environment errors
+      Delete the backend\.venv folder (if present) and run
+      start_backend.bat again.
+
+  Port 5000 already in use
+      Close the other server window, or set ABHYAS_PORT=5001 in
+      backend\.env (also update the URL in the app's Settings).
+
+  Gradle sync fails / SDK missing
+      Android Studio -> Tools -> SDK Manager -> install
+      "Android SDK Platform 36" and the build tools, then retry.
+
+  "adb not found" when using START.bat
+      Add  %LOCALAPPDATA%\Android\Sdk\platform-tools  to PATH,
+      or simply use Android Studio's Run button.
+
+  App says "Cannot connect to backend"
+      Check the backend window is open, the health URL works,
+      Windows Firewall allows python.exe, and the phone is on the
+      same Wi-Fi. If needed, set the URL in Settings manually.
+      Or switch back to On-Device (Offline) mode, which needs no
+      server.
+
+  On-device model download fails
+      Check the Wi-Fi connection and retry (downloads resume).
+      You can also copy a .litertlm file to the phone and use
+      Settings -> On-Device AI -> Import .litertlm.
+
+------------------------------------------------------------
+NOTES
+------------------------------------------------------------
+  - The helper scripts (.bat / .ps1) are Windows only. The Android
+    app itself and the Python backend are cross-platform.
+  - Tesseract OCR is optional. Without it, backend OCR for images
+    and scanned PDFs is unavailable; digital PDFs and DOCX work
+    fine. On-device mode uses ML Kit OCR instead.
+  - History starts empty on a new PC because backend\data is not
+    part of the repository.
+  - This repository contains no API key and no personal documents.
+  - The Android release build is unsigned; this repository is for
+    testing, learning and demonstration.
+
+============================================================

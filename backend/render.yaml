@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: abhyasmitra-ai-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --timeout 180 wsgi:application
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.10"
+      - key: ABHYAS_AI_PROVIDER
+        value: gemini
+      - key: ABHYAS_GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: ABHYAS_GEMINI_FALLBACK_MODELS
+        value: gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.7-flash
+      - key: ABHYAS_CORS_ORIGINS
+        value: "*"
+      - key: ABHYAS_MAX_UPLOAD_MB
+        value: "25"
+      - key: ABHYAS_JOB_WORKERS
+        value: "2"
+      - key: ABHYAS_TRANSLATION_ENABLED
+        value: "true"
+      - key: ABHYAS_AUDIO_ENABLED
+        value: "true"
+      - key: ABHYAS_SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ABHYAS_FIREBASE_CREDENTIALS
+        sync: false
+      - key: ABHYAS_FIREBASE_PROJECT_ID
+        sync: false
